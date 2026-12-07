@@ -62,6 +62,52 @@ Worker 崩溃后，另一个 Worker 根据 Temporal 保存的 Event History **�
 
 Workflow 的推进靠 workflow task（运行 Workflow 到下一步决策）和 activity task（执行具体操作）驱动，二者可路由到不同 Task Queue / Worker 池独立扩缩容。Temporal 会尽量把后续 workflow task 发给已缓存 Workflow 状态的同一 Worker（sticky execution），缓存不可用时才 replay。
 
+## OrderWorkflow 实现
+
+每个订单是一次 Workflow 执行（Workflow Id 形如 `order-workflow-ORDER-{时间戳}`），完整实现在 [OrderWorkflow/OrderWorkflow.cs](OrderWorkflow/OrderWorkflow.cs)。
+
+### 执行流程
+
+```csharp
+[WorkflowRun]
+public async Task<OrderResult> RunAsync(OrderInput input)
+```
+
+`RunAsync` 按顺序编排五步，每步通过 `Workflow.ExecuteActivityAsync` 调度 Activity，并附带超时与重试策略：
+
+| 步骤 | Activity | 说明 |
+|---|---|---|
+| 1 | `ReserveInventory` | 预留库存，最多重试 3 次 |
+| 2 | `ChargePayment` | 幂等扣款；`PaymentDeclined` 在 `NonRetryableErrorTypes` 中，不重试 |
+| 3 | `ArrangeShipment` | 安排发货（依赖步骤 2 的 PaymentId） |
+| 4 | —（等待） | `WaitConditionAsync(() => _delivered, 7 天)` 等送达 Signal |
+| 5 | `SendReviewEmail` | `DelayAsync` 3 天后发送评价邮件 |
+
+### 分支与补偿
+
+- **支付永久失败**：`catch` 到 `PaymentDeclined` 后调用 `ReleaseInventoryAsync` 释放库存，返回 `PaymentDeclined` 状态结束——补偿是显式的 Workflow 代码
+- **送达超时**：7 天内未收到 Signal，返回 `DeliveryTimeout` 状态（订单已完成扣款发货，不做补偿）
+- **正常完成**：返回 `Completed` 与三个外部系统的单据 ID
+
+### Signal handler
+
+```csharp
+[WorkflowSignal]
+public Task DeliveryConfirmedAsync(string message)
+{
+    _delivered = true;
+    return Task.CompletedTask;
+}
+```
+
+Signal 随时可能到达（甚至早于 Workflow 执行到等待点），handler 只修改 Workflow 实例的本地字段，`WaitConditionAsync` 检测到条件满足后恢复执行。本地字段由 replay 自动恢复，因此 handler 必须保持确定性——不做 I/O、不依赖系统时间。
+
+### 确定性约束在本 demo 中的体现
+
+- 等待只用 `Workflow.DelayAsync` / `Workflow.WaitConditionAsync`，不用 `Task.Delay`
+- 随机 ID（如 `RES-{orderId}-{Guid}`）只在 Activity 内生成，Workflow 不调用 `Guid.NewGuid()` / `DateTime.Now`
+- Workflow 代码里没有任何 I/O，所有外部交互都封装在 Activity 中
+
 ## 项目结构
 
 ```
