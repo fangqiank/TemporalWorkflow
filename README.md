@@ -144,7 +144,7 @@ cd OrderClient && dotnet run -- decline
 Worker 基于 [`Temporalio.Extensions.Hosting`](https://www.nuget.org/packages/Temporalio.Extensions.Hosting) 以 Generic Host 托管服务运行（见 [OrderWorker/Program.cs](OrderWorker/Program.cs)）：Client 连接、task queue、Workflow/Activity 注册都通过 DI 配置，优雅关闭由 Host 管理。
 
 ```bash
-# 运行单元/集成测试：时间快进环境让 3 天 Timer 秒级完成，无需改代码
+# 运行测试：时间快进环境让 3 天 Timer 按真实时长秒级验证，无需改代码
 dotnet test OrderWorkflow.Tests
 ```
 

@@ -73,10 +73,10 @@
   <g transform="translate(810, 120)">
     <rect x="0" y="0" width="330" height="300" rx="12" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
     <rect x="0" y="0" width="330" height="35" rx="12" fill="url(#purpleGrad)"/>
-    <text x="165" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Worker（dotnet run）</text>
+    <text x="165" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Worker（Generic Host 托管服务）</text>
     <rect x="20" y="50" width="290" height="70" rx="8" fill="#ffffff" stroke="#a855f7" stroke-width="1.5"/>
     <text x="165" y="72" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">OrderWorkflow（编排）</text>
-    <text x="165" y="92" text-anchor="middle" font-size="11" fill="#475569">确定性代码 · 崩溃后 replay 恢复</text>
+    <text x="165" y="92" text-anchor="middle" font-size="11" fill="#475569">AddHostedTemporalWorker · DI 注册 · replay 恢复</text>
     <text x="165" y="110" text-anchor="middle" font-size="11" fill="#475569">Signal handler · Workflow.DelayAsync</text>
     <rect x="20" y="132" width="290" height="150" rx="8" fill="#ffffff" stroke="#a855f7" stroke-width="1.5"/>
     <text x="165" y="154" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">Activities（真实外部调用）</text>
