@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="OrderClient/OrderClient.csproj" />
   <Project Path="OrderWorker/OrderWorker.csproj" />
+  <Project Path="OrderWorkflow.Tests/OrderWorkflow.Tests.csproj" />
   <Project Path="OrderWorkflow/OrderWorkflow.csproj" />
 </Solution>

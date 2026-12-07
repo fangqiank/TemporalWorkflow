@@ -116,8 +116,9 @@ OrderWorkflowDemo.slnx
 │   ├── Contracts.cs                输入/输出 record
 │   ├── OrderWorkflow.cs            Workflow 编排 + Signal handler
 │   └── OrderActivities.cs          5 个 Activity（模拟外部调用）
-├── OrderWorker/Program.cs          Worker：监听 order-task-queue
-└── OrderClient/Program.cs          Client：启动订单 + 2 秒后发送达 Signal
+├── OrderWorker/Program.cs          Worker：Generic Host 托管服务（Temporalio.Extensions.Hosting）
+├── OrderClient/Program.cs          Client：启动订单 + 2 秒后发送达 Signal
+└── OrderWorkflow.Tests/            xUnit 测试（Temporalio.Testing 时间快进环境）
 ```
 
 ## 快速开始
@@ -139,6 +140,13 @@ cd OrderClient && dotnet run -- decline
 ```
 
 > 注意：demo 中 3 天 Timer 被改为 60 秒（`OrderWorkflow/OrderWorkflow.cs` 内有注释标记），便于实际观察；生产使用改回 `TimeSpan.FromDays(3)`。
+
+Worker 基于 [`Temporalio.Extensions.Hosting`](https://www.nuget.org/packages/Temporalio.Extensions.Hosting) 以 Generic Host 托管服务运行（见 [OrderWorker/Program.cs](OrderWorker/Program.cs)）：Client 连接、task queue、Workflow/Activity 注册都通过 DI 配置，优雅关闭由 Host 管理。
+
+```bash
+# 运行单元/集成测试：时间快进环境让 3 天 Timer 秒级完成，无需改代码
+dotnet test OrderWorkflow.Tests
+```
 
 ## 演示场景
 
