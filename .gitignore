@@ -1,0 +1,16 @@
+# Build outputs
+**/bin/
+**/obj/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Local-only
+CLAUDE.md
+.env*
+
+# Local dev artifacts
+*.db
+temporal-dev.*
