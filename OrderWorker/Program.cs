@@ -1,12 +1,20 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OrderWorkflow;
+using Temporalio.Common;
 using Temporalio.Extensions.Hosting;
+using Temporalio.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services
-    .AddHostedTemporalWorker("localhost:7233", "default", "order-task-queue", "order-worker-1.0.0")
+    .AddHostedTemporalWorker(
+        "localhost:7233",
+        "default",
+        "order-task-queue",
+        new WorkerDeploymentOptions(
+            new WorkerDeploymentVersion("order-worker", "1.0.0"),
+            useWorkerVersioning: false))
     .AddScopedActivities<OrderActivities>()
     .AddWorkflow<OrderWorkflow.OrderWorkflow>();
 
